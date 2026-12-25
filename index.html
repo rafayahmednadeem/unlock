@@ -53,7 +53,8 @@ footer a{color:#E4572E}
       <h2>Step 2: Follow @rafayahmedd</h2>
       <p>Tap Follow, then come back here.</p>
       <a class="btn alt" id="follow" target="_blank" rel="noopener">Follow on X</a>
-      <button class="btn" id="unlock" disabled>Unlock</button>
+      <button class="btn" id="unlock">Unlock</button>
+      <div id="warn" role="alert" style="color:#ff9d9d;margin-top:8px;min-height:1.2em;font-size:.9rem"></div>
     </section>
     <section>
       <h2>Step 3: Your link is ready</h2>
@@ -66,7 +67,11 @@ footer a{color:#E4572E}
 // ===== ADD YOUR LINKS HERE: "short-name": "full link" =====
 const LINKS = {
   "video": "https://raphael.app/ai-video-generator",
-  "astra": "https://miniapps.ai/gpt-6-astra"
+  "astra": "https://miniapps.ai/gpt-6-astra",
+  "tools": {
+    "Video Generator": "https://flyne.ai/free-ai-video-generator/",
+    "Image Generator": "https://freeimggen.com/"
+  }
 };
 // ==========================================================
 const USER = "rafayahmedd";
@@ -79,14 +84,28 @@ function step(n){
 }
 $("me").href = "https://x.com/" + USER;
 $("follow").href = "https://x.com/intent/follow?screen_name=" + USER;
-$("open").href = target;
+if (typeof target === "string") $("open").href = target;
+else {
+  const box = $("open").parentNode;
+  $("open").remove();
+  for (const [name, url] of Object.entries(target)) {
+    const a = document.createElement("a");
+    a.className = "btn"; a.textContent = name; a.href = url;
+    a.target = "_blank"; a.rel = "noopener";
+    box.appendChild(a);
+  }
+}
 $("next").onclick = () => {
   const ok = new RegExp("^(https?://)?(www\\.|mobile\\.)?(x|twitter)\\.com/" + USER + "/status/\\d+", "i");
   if (ok.test($("post").value.trim())) { $("err").textContent = ""; step(1); }
   else $("err").textContent = "That is not a link to one of my posts.";
 };
-$("follow").onclick = () => setTimeout(() => $("unlock").disabled = false, 3000);
-$("unlock").onclick = () => step(2);
+let followAt = 0;
+$("follow").onclick = () => { followAt = Date.now(); $("warn").textContent = ""; };
+$("unlock").onclick = () => {
+  if (followAt && Date.now() - followAt >= 5000) step(2);
+  else $("warn").textContent = "Please follow first, then come back and tap Unlock.";
+};
 </script>
 </body>
 </html>
